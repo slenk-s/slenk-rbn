@@ -39,6 +39,10 @@ FFMPEG_FFPROBE_PATH=E:/FFmpeg/ffprobe.exe
 - 生图供应商可选「生图接口」形态：
   - `OpenAI JSON 兼容`（默认）：图生图走 JSON + Data URL（SenseNova 等）。
   - `GPT-image 中转站（multipart 编辑）`：文生图走 `/images/generations` JSON；图生图走 `/images/edits` 的 multipart/form-data（单图字段 `image`，多图 `image[]`）；响应按 `b64_json` 解析；请求超时 300s，429/5xx 自动指数退避重试。模型填 `turing/gpt-image-2`、`turing/gpt-image-2.5-flare`（快）或 `turing/gpt-image-2.5-sunburst`（画质）。
+- SenseNova 开放平台预设（`OpenAI JSON 兼容`）：基座 `https://token.sensenova.cn/v1`，图片模型 `sensenova-u1.6-lite`。接口按有无参考图路由（`worker.js`）：
+  - 无参考图 → 「同步图片生成」`POST /images/generations`（文生图，仅文本 prompt）。
+  - 有参考图 → 「同步图片编辑」`POST /images/edits`（参考图 + 编辑提示词，`images[].image_url`）。
+  - 因此 **AI 生图**（默认不传参考图）对应**同步图片生成**，**替换生图**（必传参考图）对应**同步图片编辑**；AI 生图若上传参考图也会切到编辑（`/images/generations` 不接受图片字段）。
 
 ## 功能页与多图任务
 
@@ -65,7 +69,8 @@ FFMPEG_FFPROBE_PATH=E:/FFmpeg/ffprobe.exe
 ### 实况视频：多图多片
 
 - 一张输入图生成一段视频，结果 `videos` / `localVideos` 按输入顺序一一对应（`localVideoPath` 是第一条的本地路径），页面按「视频 1 / 视频 2 / …」展示，可逐条预览、下载。
-- 时长 1–8 秒（前端当前以固定时长提交）；运镜效果、强度、频率在页面选项区调整。
+- 本页无文本输入/提示词：运镜完全由页面选项区控制（运镜效果、强度、频率、时长），提交任务不携带 `prompt`（`worker.js` 出片本就不使用该字段）。
+- 时长 1–8 秒（前端当前以固定时长提交）；画布比例、运镜效果、强度、频率在页面选项区调整。
 - FFmpeg 并发由 `VIDEO_CONCURRENCY` 控制（1–4，默认 2；FFmpeg 吃 CPU，过高反而互相争抢）。
 
 ### 笔记改写：多图配文与逐张配图
