@@ -1041,24 +1041,11 @@ button, .btn-primary, .btn-secondary, .btn-danger {
 .layout-video-focused .panel-row > .cell-options {
   display: none;
 }
-/* 实况视频三明治结构：图片输入区 → 文本输入区 → 生成结果输出区。
-   上传单元格用 order 提到文本单元格前面，DOM 顺序保持不变；
+/* 实况视频结构：图片输入区 → 生成结果输出区。
+   页面无文本输入（文本区已按 VIDEO_TABS 隐藏），上传单元格占满整行；
    顶部标题区与选项工具条（title-options-video）不受影响。 */
 .layout-video-focused .panel-row:not(.panel-row-result) > .cell-upload {
   order: -1;
-}
-/* 实况视频文本输入区：默认提示词与用户提示词并排一行。
-   本页无二级提示词（SECONDARY_PROMPT_TABS 不含 live-video），只有两个区块；
-   用 4 个类压过 .card.tool-panel .cell-body 的 display:flex（同替换生图的做法）。 */
-.card.tool-panel.layout-video-focused .text-input-split {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: auto;
-  gap: 20px;
-  align-content: stretch;
-}
-.card.tool-panel.layout-video-focused .text-input-split > .prompt-section + .prompt-section {
-  margin-top: 0;
 }
 /* 视频选项工具条：与标题同一行（同 AI 生图页），空间不足时再换行。
    meta-chips 不再撑满整行（否则会把选项挤到第二行），改由选项自身靠右。 */
